@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Prueba Conductor API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        textarea {
+            resize: vertical;
+            height: 150px;
+            font-family: monospace;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .response {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            display: none;
+        }
+        .response.show {
+            display: block;
+        }
+        .response.success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .response.error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .response h3 {
+            margin-top: 0;
+        }
+        pre {
+            background-color: #f4f4f4;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Prueba API Conductor</h1>
+        
+        <div class="form-group">
+            <label for="id">ID:</label>
+            <input type="number" id="id" value="1">
+        </div>
+        
+        <div class="form-group">
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" value="Juan">
+        </div>
+        
+        <div class="form-group">
+            <label for="apellido">Apellido:</label>
+            <input type="text" id="apellido" value="Pérez">
+        </div>
+        
+        <div class="form-group">
+            <label for="correo">Correo:</label>
+            <input type="email" id="correo" value="juan@example.com">
+        </div>
+        
+        <div class="form-group">
+            <label for="contrasena">Contraseña:</label>
+            <input type="password" id="contrasena" value="123456">
+        </div>
+        
+        <div class="form-group">
+            <label for="telefono">Teléfono:</label>
+            <input type="text" id="telefono" value="3001234567">
+        </div>
+        
+        <div class="form-group">
+            <label for="experiencia">Experiencia:</label>
+            <input type="text" id="experiencia" value="5 años">
+        </div>
+        
+        <div class="form-group">
+            <label for="licencia">Licencia:</label>
+            <input type="text" id="licencia" value="AB123456">
+        </div>
+        
+        <button onclick="registrarConductor()">📤 Registrar Conductor</button>
+        <button onclick="limpiarFormulario()" style="background-color: #2196F3;">🔄 Limpiar</button>
+        
+        <div id="response" class="response">
+            <h3 id="responseTitle">Respuesta</h3>
+            <pre id="responseContent"></pre>
+        </div>
+    </div>
+
+    <script>
+        function registrarConductor() {
+            const conductor = {
+                id: parseInt(document.getElementById('id').value),
+                nombre: document.getElementById('nombre').value,
+                apellido: document.getElementById('apellido').value,
+                correo: document.getElementById('correo').value,
+                contrasena: document.getElementById('contrasena').value,
+                telefono: document.getElementById('telefono').value,
+                experiencia: document.getElementById('experiencia').value,
+                licencia: document.getElementById('licencia').value
+            };
+
+            console.log('📤 Enviando conductor:', conductor);
+
+            fetch('/MicroConductor/conductor', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json; charset=utf-8'
+                },
+                body: JSON.stringify(conductor)
+            })
+            .then(response => {
+                const responseDiv = document.getElementById('response');
+                const responseContent = document.getElementById('responseContent');
+                const responseTitle = document.getElementById('responseTitle');
+
+                if (response.ok) {
+                    responseDiv.classList.add('success');
+                    responseDiv.classList.remove('error');
+                    responseTitle.textContent = '✅ Éxito';
+                } else {
+                    responseDiv.classList.add('error');
+                    responseDiv.classList.remove('success');
+                    responseTitle.textContent = '❌ Error';
+                }
+
+                return response.text().then(text => {
+                    responseContent.textContent = text;
+                    responseDiv.classList.add('show');
+                });
+            })
+            .catch(error => {
+                console.error('❌ Error:', error);
+                const responseDiv = document.getElementById('response');
+                const responseContent = document.getElementById('responseContent');
+                const responseTitle = document.getElementById('responseTitle');
+                responseDiv.classList.add('error');
+                responseDiv.classList.remove('success');
+                responseTitle.textContent = '❌ Error de conexión';
+                responseContent.textContent = error.message;
+                responseDiv.classList.add('show');
+            });
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('id').value = '';
+            document.getElementById('nombre').value = '';
+            document.getElementById('apellido').value = '';
+            document.getElementById('correo').value = '';
+            document.getElementById('contrasena').value = '';
+            document.getElementById('telefono').value = '';
+            document.getElementById('experiencia').value = '';
+            document.getElementById('licencia').value = '';
+            document.getElementById('response').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
